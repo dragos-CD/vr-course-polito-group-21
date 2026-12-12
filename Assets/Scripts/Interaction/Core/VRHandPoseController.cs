@@ -1,0 +1,92 @@
+using UnityEngine;
+
+/// <summary>
+/// Elenco delle pose disponibili nell'Animator Controller della mano.
+/// I valori numerici devono coincidere con il parametro Int "PoseState".
+/// </summary>
+public enum HandPose
+{
+    Idle = 0,
+    Grip = 1,
+    Point = 2
+}
+
+/// <summary>
+/// Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo
+/// del modello 3D della mano a un punto di presa in scena (es. corda, manovella).
+/// 
+/// COME USARLO:
+/// 1. Aggiungilo su Left Controller e Right Controller nella Prefab Variant di XR Origin.
+/// 2. Spunta "Is Right Hand" solo sul controller destro.
+/// 3. Trascina il GameObject figlio del modello 3D della mano in "Hand Visual"
+///    e il suo componente Animator in "Hand Animator".
+/// </summary>
+public class VRHandPoseController : MonoBehaviour
+{
+    [Header("Hand Setup")]
+    [Tooltip("Spunta solo sul controller destro; lascia spento sul sinistro.")]
+    [SerializeField] private bool isRightHand = false;
+
+    [Tooltip("Oggetto figlio che contiene il modello 3D della mano (separato dal controller logico).")]
+    [SerializeField] private Transform handVisual;
+
+    [Tooltip("Animator della mano con il parametro Int per cambiare posa.")]
+    [SerializeField] private Animator handAnimator;
+
+    [SerializeField] private string poseParameterName = "PoseState";
+
+    public bool IsRightHand => isRightHand;
+
+    private int poseParamHash;
+    private Transform originalParent;
+    private Vector3 originalLocalPos;
+    private Quaternion originalLocalRot;
+
+    private void Awake()
+    {
+        poseParamHash = Animator.StringToHash(poseParameterName);
+
+        // Salva la posizione di riposo della mano visiva sul controller per ripristinarla al rilascio.
+        if (handVisual != null)
+        {
+            originalParent = handVisual.parent;
+            originalLocalPos = handVisual.localPosition;
+            originalLocalRot = handVisual.localRotation;
+        }
+    }
+
+    /// <summary>
+    /// Aggiorna il parametro dell'Animator per far transitare i keyframe verso la posa richiesta.
+    /// </summary>
+    public void SetPose(HandPose pose)
+    {
+        if (handAnimator != null)
+        {
+            handAnimator.SetInteger(poseParamHash, (int)pose);
+        }
+    }
+
+    /// <summary>
+    /// Aggancia temporaneamente la mano visiva al punto di presa dell'oggetto afferrato.
+    /// </summary>
+    public void AttachTo(Transform attachPoint)
+    {
+        if (handVisual == null || attachPoint == null) return;
+
+        handVisual.SetParent(attachPoint, worldPositionStays: false);
+        handVisual.localPosition = Vector3.zero;
+        handVisual.localRotation = Quaternion.identity;
+    }
+
+    /// <summary>
+    /// Riporta la mano visiva al controller nella sua posizione originale.
+    /// </summary>
+    public void Detach()
+    {
+        if (handVisual == null) return;
+
+        handVisual.SetParent(originalParent, worldPositionStays: false);
+        handVisual.localPosition = originalLocalPos;
+        handVisual.localRotation = originalLocalRot;
+    }
+}
