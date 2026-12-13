@@ -8,7 +8,8 @@ public enum HandPose
 {
     Idle = 0,
     Grip = 1,
-    Point = 2
+    Point = 2,
+    CrankGrip = 3
 }
 
 /// <summary>
