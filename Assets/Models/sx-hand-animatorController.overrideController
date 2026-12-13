@@ -1,0 +1,17 @@
+%YAML 1.1
+%TAG !u! tag:unity3d.com,2011:
+--- !u!221 &22100000
+AnimatorOverrideController:
+  m_ObjectHideFlags: 0
+  m_CorrespondingSourceObject: {fileID: 0}
+  m_PrefabInstance: {fileID: 0}
+  m_PrefabAsset: {fileID: 0}
+  m_Name: sx-hand-animatorController
+  m_Controller: {fileID: 9100000, guid: f16c9017954016547bf7168f98413feb, type: 2}
+  m_Clips:
+  - m_OriginalClip: {fileID: -1442610440023166941, guid: 3857f8af80c6d4b7bbf9e203b21faced, type: 3}
+    m_OverrideClip: {fileID: -1442610440023166941, guid: 346a5cbd843404a2fa5ae42521ff9dfd, type: 3}
+  - m_OriginalClip: {fileID: -4704622066259145460, guid: 3857f8af80c6d4b7bbf9e203b21faced, type: 3}
+    m_OverrideClip: {fileID: -4704622066259145460, guid: 346a5cbd843404a2fa5ae42521ff9dfd, type: 3}
+  - m_OriginalClip: {fileID: -1371645253667798400, guid: 3857f8af80c6d4b7bbf9e203b21faced, type: 3}
+    m_OverrideClip: {fileID: -1371645253667798400, guid: 346a5cbd843404a2fa5ae42521ff9dfd, type: 3}
