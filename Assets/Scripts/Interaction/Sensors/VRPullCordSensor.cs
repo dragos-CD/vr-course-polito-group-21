@@ -73,7 +73,9 @@ public class VRPullCordSensor : BaseSensor
         {
             currentHand.SetPose(HandPose.Grip);
             Transform targetAttach = currentHand.IsRightHand ? rightHandAttach : leftHandAttach;
-            currentHand.AttachTo(targetAttach);
+
+            // Passa 'transform' (Cord_Handle) come asse verticale attorno a cui orbitare
+            currentHand.AttachTo(targetAttach, preserveHandYRotation: true, yOrbitPivot: transform);
         }
     }
 

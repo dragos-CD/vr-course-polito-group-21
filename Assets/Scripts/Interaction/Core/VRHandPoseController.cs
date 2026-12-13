@@ -67,13 +67,34 @@ public class VRHandPoseController : MonoBehaviour
     /// <summary>
     /// Aggancia temporaneamente la mano visiva al punto di presa dell'oggetto afferrato.
     /// </summary>
-    public void AttachTo(Transform attachPoint)
+    public void AttachTo(Transform targetAttach, bool preserveHandYRotation = false, Transform yOrbitPivot = null)
     {
-        if (handVisual == null || attachPoint == null) return;
+        if (handVisual == null || targetAttach == null) return;
 
-        handVisual.SetParent(attachPoint, worldPositionStays: false);
-        handVisual.localPosition = Vector3.zero;
-        handVisual.localRotation = Quaternion.identity;
+        // Salva la rotazione Y della mano PRIMA di agganciarla al nuovo padre
+        float handYBeforeGrip = handVisual.eulerAngles.y;
+
+        // Aggancia la mano nella posa base del punto di presa
+        handVisual.SetParent(targetAttach, true);
+        handVisual.position = targetAttach.position;
+        handVisual.rotation = targetAttach.rotation;
+
+        if (preserveHandYRotation)
+        {
+            if (yOrbitPivot != null)
+            {
+                // Ruota la mano (rotazione + eventuale offset del polso) attorno all'asse Y del pomolo:
+                // X e Z restano quelli di targetAttach, Y diventa esattamente handYBeforeGrip
+                float deltaY = Mathf.DeltaAngle(targetAttach.eulerAngles.y, handYBeforeGrip);
+                handVisual.RotateAround(yOrbitPivot.position, Vector3.up, deltaY);
+            }
+            else
+            {
+                // Mantiene ferma la posizione di targetAttach e sostituisce solo la Y della rotazione
+                Vector3 attachEuler = targetAttach.eulerAngles;
+                handVisual.rotation = Quaternion.Euler(attachEuler.x, handYBeforeGrip, attachEuler.z);
+            }
+        }
     }
 
     /// <summary>
