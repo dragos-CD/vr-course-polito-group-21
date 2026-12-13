@@ -16,6 +16,9 @@ public class VRCrankSensor : BaseSensor
     [SerializeField, Min(0.1f)]
     private float requiredTurns = 3f;
 
+    [Header("Feedback")]
+    [SerializeField] private CrankFeedback crankFeedback;
+
     [SerializeField, Min(0.1f)]
     private float stopTurns = 1f;
 
@@ -83,6 +86,13 @@ public class VRCrankSensor : BaseSensor
                 : leftHandAttach;
 
             currentHand.AttachTo(attachPoint);
+
+            if (crankFeedback != null)
+            {
+                crankFeedback.BeginFeedback(
+                    currentHand.IsRightHand
+                );
+            }
         }
 
         hasPreviousDirection =
@@ -129,9 +139,15 @@ public class VRCrankSensor : BaseSensor
         float windingDelta =
             reverseDirection ? -deltaAngle : deltaAngle;
 
+        if (crankFeedback != null)
+        {
+            crankFeedback.ProcessRotation(deltaAngle);
+        }
+
         ProcessRotation(windingDelta);
     }
 
+    
     private void ProcessRotation(float delta)
     {
         if (!isPlaying)
@@ -150,6 +166,12 @@ public class VRCrankSensor : BaseSensor
                 accumulatedReverseRotation = 0f;
 
                 Debug.Log("Gramophone started!");
+
+                // Feedback di accensione
+                if (crankFeedback != null)
+                {
+                    crankFeedback.PlayCompletionFeedback();
+                }
 
                 SendSignal();
             }
@@ -171,10 +193,17 @@ public class VRCrankSensor : BaseSensor
 
                 Debug.Log("Gramophone stopped!");
 
+                // Feedback di spegnimento
+                if (crankFeedback != null)
+                {
+                    crankFeedback.PlayCompletionFeedback();
+                }
+
                 SendSignal();
             }
         }
     }
+
 
     private bool TryGetHandDirection(out Vector3 direction)
     {
@@ -222,6 +251,11 @@ public class VRCrankSensor : BaseSensor
             currentHand.Detach();
             currentHand.SetPose(HandPose.Idle);
             currentHand = null;
+        }
+
+        if (crankFeedback != null)
+        {
+            crankFeedback.EndFeedback();
         }
     }
 }
