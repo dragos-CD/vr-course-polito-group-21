@@ -12,16 +12,14 @@ public enum HandPose
     CrankGrip = 3
 }
 
-/// <summary>
-/// Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo
-/// del modello 3D della mano a un punto di presa in scena (es. corda, manovella).
-/// 
-/// COME USARLO:
-/// 1. Aggiungilo su Left Controller e Right Controller nella Prefab Variant di XR Origin.
-/// 2. Spunta "Is Right Hand" solo sul controller destro.
-/// 3. Trascina il GameObject figlio del modello 3D della mano in "Hand Visual"
-///    e il suo componente Animator in "Hand Animator".
-/// </summary>
+
+// Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo del modello 3D della mano a un punto di presa in scena (es. corda, manovella).
+// 
+// COME USARLO:
+// 1. Aggiungilo su Left Controller e Right Controller nella Prefab Variant di XR Origin.
+// 2. Spunta "Is Right Hand" solo sul controller destro.
+// 3. Trascina il GameObject figlio del modello 3D della mano in "Hand Visual" e il suo componente Animator in "Hand Animator".
+
 public class VRHandPoseController : MonoBehaviour
 {
     [Header("Hand Setup")]

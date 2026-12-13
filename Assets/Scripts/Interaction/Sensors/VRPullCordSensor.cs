@@ -2,11 +2,6 @@ using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 
-/// <summary>
-/// [LIVELLO: SENSE - Implementazione concreta]
-/// Sensore per corda 3D a tirante: aggancia la mano in posa Grip, sposta il pomello verso il basso,
-/// stira la mesh della corda ancorandola in cima e invia il segnale oltre la soglia.
-/// </summary>
 [RequireComponent(typeof(XRBaseInteractable))]
 public class VRPullCordSensor : BaseSensor
 {
