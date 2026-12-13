@@ -51,14 +51,14 @@ Material:
         m_Offset: {x: 0, y: 0}
     m_Ints: []
     m_Floats:
-    - _FullDistance: 0.5
+    - _FullDistance: 1
     - _OutlineThickness: 0.001
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflectionsContributeTransparent: 1
-    - _TriggerDistance: 1.5
+    - _TriggerDistance: 2.5
     - _WritesColor: 1
     m_Colors:
-    - _OutlineColor: {r: 1, g: 0.8840457, b: 0.390566, a: 1}
+    - _OutlineColor: {r: 0.23785973, g: 0, b: 1, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1

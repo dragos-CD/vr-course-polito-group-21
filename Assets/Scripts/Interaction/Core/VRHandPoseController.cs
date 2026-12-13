@@ -13,6 +13,8 @@ public enum HandPose
 }
 
 
+
+
 // Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo del modello 3D della mano a un punto di presa in scena (es. corda, manovella).
 // 
 // COME USARLO:
@@ -40,17 +42,18 @@ public class VRHandPoseController : MonoBehaviour
     private Transform originalParent;
     private Vector3 originalLocalPos;
     private Quaternion originalLocalRot;
+    private Vector3 originalLocalScale;
 
     private void Awake()
     {
         poseParamHash = Animator.StringToHash(poseParameterName);
 
-        // Salva la posizione di riposo della mano visiva sul controller per ripristinarla al rilascio.
         if (handVisual != null)
         {
             originalParent = handVisual.parent;
             originalLocalPos = handVisual.localPosition;
             originalLocalRot = handVisual.localRotation;
+            originalLocalScale = handVisual.localScale;
         }
     }
 
@@ -106,7 +109,9 @@ public class VRHandPoseController : MonoBehaviour
         if (handVisual == null) return;
 
         handVisual.SetParent(originalParent, worldPositionStays: false);
+
         handVisual.localPosition = originalLocalPos;
         handVisual.localRotation = originalLocalRot;
+        handVisual.localScale = originalLocalScale;
     }
 }
