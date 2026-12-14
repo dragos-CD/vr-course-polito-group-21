@@ -1,14 +1,13 @@
-
-# Jack the Ripper - A Victorian Investigation
+## Whitechapel, 1888
 
 ## Project Overview
 - **University:** Politecnico di Torino
-- **Course:** Virtual Reality
+- **Course:** Virtual and Augmented Reality
 - **Group:** 29
 - **Team:** Linda Maltoni & Dragos Daniel Condrea
 
 ## Synopsis
-Jack the Ripper - A Victorian Investigation is an immersive historical VR documentary set in Whitechapel, London, in 1888.
+Whitechapel, 1888 is an immersive historical VR documentary set in Whitechapel, London, in 1888.
 
 The user takes on the role of a Victorian detective, exploring historical environments, examining archival documents, comparing witness testimonies and interacting
 with investigative tools.
