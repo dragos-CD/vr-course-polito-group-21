@@ -903,7 +903,7 @@ PlayerSettings:
   m_MobileRenderingPath: 1
   windowsCopyVCRuntime: 1
   metroPackageName: JackTheRipper
-  metroPackageVersion: 
+  metroPackageVersion: 1.0.0.0
   metroCertificatePath: 
   metroCertificatePassword: 
   metroCertificateSubject: 
@@ -911,7 +911,7 @@ PlayerSettings:
   metroCertificateNotAfter: 0000000000000000
   metroApplicationDescription: JackTheRipper
   wsaImages: {}
-  metroTileShortName: 
+  metroTileShortName: JackTheRipper
   metroTileShowName: 0
   metroMediumTileShowName: 0
   metroLargeTileShowName: 0

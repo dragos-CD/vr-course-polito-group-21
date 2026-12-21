@@ -20,7 +20,7 @@ Material:
   m_CorrespondingSourceObject: {fileID: 0}
   m_PrefabInstance: {fileID: 0}
   m_PrefabAsset: {fileID: 0}
-  m_Name: Outliner_Mat
+  m_Name: Grabbable_Outliner_Mat
   m_Shader: {fileID: -6465566751694194690, guid: fb0ad1943e8ad87439251d420e87cf98, type: 3}
   m_Parent: {fileID: 0}
   m_ModifiedSerializedProperties: 0
@@ -52,13 +52,14 @@ Material:
     m_Ints: []
     m_Floats:
     - _FullDistance: 1
-    - _OutlineThickness: 0.001
+    - _OutlineThickness: 0.1
     - _QueueControl: 0
     - _QueueOffset: 0
     - _ScreenSpaceReflectionsContributeTransparent: 1
     - _TriggerDistance: 2.5
+    - _UseCameraDistance: 0
     - _WritesColor: 1
     m_Colors:
-    - _OutlineColor: {r: 0.23785973, g: 0, b: 1, a: 1}
+    - _OutlineColor: {r: 1, g: 0.8950032, b: 0, a: 1}
   m_BuildTextureStacks: []
   m_AllowLocking: 1
