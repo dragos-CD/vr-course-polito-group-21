@@ -3,7 +3,7 @@
 ## Project Overview
 - **University:** Politecnico di Torino
 - **Course:** Virtual and Augmented Reality
-- **Group:** 29
+- **Group:** 21
 - **Team:** Linda Maltoni & Dragos Daniel Condrea
 
 ## Synopsis
@@ -51,3 +51,30 @@ Both interactions share the same event-driven architecture, allowing new interac
 - **React:** BaseReactor and object-specific reactors.
 
 Supporting components manage hand poses, hand attachment, procedural animation, audio and haptic feedback.
+
+## Assignment 4 - Responsive Feedback
+The project extends the existing interaction system with spatial audio, physics-based behaviors and a dynamic environmental soundscape.
+
+### Interactive Lamp
+- Distinct activation and deactivation sounds.
+- Audio feedback synchronized with the pull-cord activation threshold.
+
+### Interactive Gramophone
+- Physics-based crank rotation using Rigidbody and Hinge Joint.
+- Torque-based movement, viscous resistance and rotational inertia.
+- Mechanical clicks and haptic feedback synchronized with crank rotation.
+- Progressive music pitch and volume adjustment based on record speed.
+- Vinyl crackle synchronized with record acceleration and deceleration.
+
+### Environmental Soundscape
+- Spatialized fireplace and rain sounds.
+- Dynamic horse-drawn carriage movement synchronized with audio playback.
+- Randomized distant church bells.
+- Low-pass filtering to simulate sound propagation through windows and walls.
+- Randomized playback intervals and volume variations.
+
+### Audio Architecture
+- Centralized Audio Mixer with dedicated groups for indoor and outdoor ambience, sound effects, music and voice-over.
+- Reusable audio components for dynamic environmental sounds.
+- Independent audio management within interactive object prefabs.
+- Configurable audio parameters through the Unity Inspector.
