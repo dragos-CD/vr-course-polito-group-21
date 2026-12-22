@@ -1,15 +1,12 @@
 using UnityEngine;
 using UnityEngine.InputSystem;
 
-/// <summary>
-/// Gestisce il menu di pausa VR:
-/// - Posiziona il menu davanti allo sguardo del giocatore all'apertura.
-/// - Isola la camera sui soli Layer di pausa (mani, laser, menu ed eventuale ambiente/sfondo dedicato).
-/// - Blocca Time.timeScale e disattiva locomozione e rotazione finché la pausa è attiva.
-/// 
-/// COME USARLO:
-/// Mettilo su un GameObject manager sempre attivo in scena (MAI sullo stesso oggetto di Menu Root).
-/// </summary>
+// Gestisce il menu di pausa VR:
+// - Posiziona il menu davanti allo sguardo del giocatore all'apertura.
+// - Isola la camera sui soli Layer di pausa (mani, laser, menu ed eventuale ambiente/sfondo dedicato).
+// - Blocca Time.timeScale e disattiva locomozione e rotazione finché la pausa è attiva.
+// 
+// Da mettere su un GameObject manager sempre attivo in scena (MAI sullo stesso oggetto di Menu Root).
 public class VRPauseMenuController : MonoBehaviour
 {
     [Header("Menu Setup")]

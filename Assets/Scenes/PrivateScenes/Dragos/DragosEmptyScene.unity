@@ -119,24 +119,6 @@ NavMeshSettings:
     debug:
       m_Flags: 0
   m_NavMeshData: {fileID: 0}
---- !u!114 &55979976
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4619999002536522807}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84cea6b93522f194c9cc8e4a356e69dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VRHandMenuPointer
-  nearFarInteractor: {fileID: 4619999002536522804}
-  lineVisualController: {fileID: 4619999002536522806}
-  lineRenderer: {fileID: 4619999002536522805}
-  reticleObject: {fileID: 0}
-  handPoseController: {fileID: 4619999002536522803}
-  controlHandPose: 1
 --- !u!1 &119508081
 GameObject:
   m_ObjectHideFlags: 0
@@ -547,37 +529,6 @@ MonoBehaviour:
   m_EditorClassIdentifier: Assembly-CSharp::VRMenuActions
   panels: []
   startingPanelIndex: 0
---- !u!114 &210364668
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4619999002536522801}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 50b3e392ee0fa5d46bccff68fc2bb6a9, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VRPauseMenuController
-  menuRoot: {fileID: 205756586}
-  headTransform: {fileID: 4619999002536522813}
-  xrOriginTransform: {fileID: 1366616975}
-  togglePauseAction: {fileID: -7482809826799360799, guid: c348712bda248c246b8c49b3db54643f, type: 3}
-  spawnDistance: 1.4
-  verticalOffset: -0.05
-  isolateCameraOnPause: 1
-  targetCamera: {fileID: 1302668920}
-  pauseCullingMask:
-    serializedVersion: 2
-    m_Bits: 192
-  pauseBackgroundColor: {r: 0, g: 0, b: 0, a: 1}
-  pauseSkybox: {fileID: 0}
-  pauseEnvironmentRoot: {fileID: 0}
-  alignEnvironmentYawToHead: 1
-  freezeTimeScale: 1
-  objectsToDisableOnPause:
-  - {fileID: 4619999002536522802}
-  behavioursToDisableOnPause: []
 --- !u!1 &223371205
 GameObject:
   m_ObjectHideFlags: 0
@@ -1165,16 +1116,6 @@ MonoBehaviour:
   m_ShadowLayerMask: 1
   m_RenderingLayers: 1
   m_ShadowRenderingLayers: 1
---- !u!20 &1302668920 stripped
-Camera:
-  m_CorrespondingSourceObject: {fileID: 3531165699435492219, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!4 &1366616975 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 2798528588892678690, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
 --- !u!1 &1800867415
 GameObject:
   m_ObjectHideFlags: 0
@@ -1278,6 +1219,71 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: efe2bd6614692224c957ec164bd40796, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VRSmoothOutlineMesh
+--- !u!1001 &1321359911447713516
+PrefabInstance:
+  m_ObjectHideFlags: 0
+  serializedVersion: 2
+  m_Modification:
+    serializedVersion: 3
+    m_TransformParent: {fileID: 0}
+    m_Modifications:
+    - target: {fileID: 6777367816995385971, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: 'handControllers.Array.data[0]'
+      value: 
+      objectReference: {fileID: 4619999002536522803}
+    - target: {fileID: 6777367816995385971, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: 'handControllers.Array.data[1]'
+      value: 
+      objectReference: {fileID: 4619999002536522812}
+    - target: {fileID: 6942436542743336705, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_Name
+      value: Cat
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalPosition.x
+      value: -3.24175
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalPosition.y
+      value: -0.008
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalPosition.z
+      value: 0.749
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalRotation.w
+      value: 1
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalRotation.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalRotation.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalRotation.z
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.x
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.y
+      value: 0
+      objectReference: {fileID: 0}
+    - target: {fileID: 7264744573522566131, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
+      propertyPath: m_LocalEulerAnglesHint.z
+      value: 0
+      objectReference: {fileID: 0}
+    m_RemovedComponents: []
+    m_RemovedGameObjects: []
+    m_AddedGameObjects: []
+    m_AddedComponents: []
+  m_SourcePrefab: {fileID: 100100000, guid: 546df153f73f20d4e84d3683c146c276, type: 3}
 --- !u!1001 &4278737042241072456
 PrefabInstance:
   m_ObjectHideFlags: 0
@@ -1502,10 +1508,6 @@ PrefabInstance:
     - target: {fileID: 1993845413125462645, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
       propertyPath: m_CastDistance
       value: 2
-      objectReference: {fileID: 0}
-    - target: {fileID: 1993845413125462645, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-      propertyPath: m_LiveConeCastDebugVisuals
-      value: 0
       objectReference: {fileID: 0}
     - target: {fileID: 2102756736682943628, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
       propertyPath: m_Layer
@@ -1839,6 +1841,10 @@ PrefabInstance:
       propertyPath: m_Layer
       value: 6
       objectReference: {fileID: 0}
+    - target: {fileID: 7718811228117533633, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
+      propertyPath: menuRoot
+      value: 
+      objectReference: {fileID: 205756586}
     - target: {fileID: 7776763871970029640, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
       propertyPath: m_Layer
       value: 6
@@ -1902,27 +1908,8 @@ PrefabInstance:
     m_RemovedComponents: []
     m_RemovedGameObjects: []
     m_AddedGameObjects: []
-    m_AddedComponents:
-    - targetCorrespondingSourceObject: {fileID: 2798528588892678689, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 210364668}
-    - targetCorrespondingSourceObject: {fileID: 2988511377995905406, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 55979976}
-    - targetCorrespondingSourceObject: {fileID: 5217933616507234273, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-      insertIndex: -1
-      addedObject: {fileID: 4619999002536522814}
+    m_AddedComponents: []
   m_SourcePrefab: {fileID: 100100000, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
---- !u!1 &4619999002536522801 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2798528588892678689, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!1 &4619999002536522802 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 8554886606908294791, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4619999002536522803 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 7172994581689696287, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
@@ -1934,70 +1921,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f562c733b04989b42987fbdcc1d81ae1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VRHandPoseController
---- !u!114 &4619999002536522804 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 5346663541935954648, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4619999002536522807}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25a07ef133a37d140a87cdf1f1c75fdf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!120 &4619999002536522805 stripped
-LineRenderer:
-  m_CorrespondingSourceObject: {fileID: 4722307638016314848, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &4619999002536522806 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 6902526682915583333, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80e353695beb436ab39a90d9ecefaee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!1 &4619999002536522807 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 2988511377995905406, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!120 &4619999002536522808 stripped
-LineRenderer:
-  m_CorrespondingSourceObject: {fileID: 2349049964300112767, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &4619999002536522809 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 4528988225519594490, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 0}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 80e353695beb436ab39a90d9ecefaee6, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!114 &4619999002536522810 stripped
-MonoBehaviour:
-  m_CorrespondingSourceObject: {fileID: 3108516803103212615, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4619999002536522811}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 25a07ef133a37d140a87cdf1f1c75fdf, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: 
---- !u!1 &4619999002536522811 stripped
-GameObject:
-  m_CorrespondingSourceObject: {fileID: 5217933616507234273, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
 --- !u!114 &4619999002536522812 stripped
 MonoBehaviour:
   m_CorrespondingSourceObject: {fileID: 5331017221109225005, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
@@ -2009,29 +1932,6 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: f562c733b04989b42987fbdcc1d81ae1, type: 3}
   m_Name: 
   m_EditorClassIdentifier: Assembly-CSharp::VRHandPoseController
---- !u!4 &4619999002536522813 stripped
-Transform:
-  m_CorrespondingSourceObject: {fileID: 3531165699435492222, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
-  m_PrefabInstance: {fileID: 4619999002536522800}
-  m_PrefabAsset: {fileID: 0}
---- !u!114 &4619999002536522814
-MonoBehaviour:
-  m_ObjectHideFlags: 0
-  m_CorrespondingSourceObject: {fileID: 0}
-  m_PrefabInstance: {fileID: 0}
-  m_PrefabAsset: {fileID: 0}
-  m_GameObject: {fileID: 4619999002536522811}
-  m_Enabled: 1
-  m_EditorHideFlags: 0
-  m_Script: {fileID: 11500000, guid: 84cea6b93522f194c9cc8e4a356e69dc, type: 3}
-  m_Name: 
-  m_EditorClassIdentifier: Assembly-CSharp::VRHandMenuPointer
-  nearFarInteractor: {fileID: 4619999002536522810}
-  lineVisualController: {fileID: 4619999002536522809}
-  lineRenderer: {fileID: 4619999002536522808}
-  reticleObject: {fileID: 0}
-  handPoseController: {fileID: 4619999002536522812}
-  controlHandPose: 1
 --- !u!1660057539 &9223372036854775807
 SceneRoots:
   m_ObjectHideFlags: 0
@@ -2044,3 +1944,4 @@ SceneRoots:
   - {fileID: 205756590}
   - {fileID: 833883466}
   - {fileID: 119508085}
+  - {fileID: 1321359911447713516}

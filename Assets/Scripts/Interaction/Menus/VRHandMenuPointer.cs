@@ -4,10 +4,7 @@ using UnityEngine.XR.Interaction.Toolkit;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 using UnityEngine.XR.Interaction.Toolkit.UI;
 
-/// <summary>
-/// Mostra il laser del NearFarInteractor esclusivamente quando il controller punta una UI attiva
-/// e non sta afferrando alcun oggetto. Aggiorna automaticamente la posa della mano su HandPose.Point.
-/// </summary>
+// Mostra il laser solo quando il controller punta una UI attiva e non sta afferrando alcun oggetto. Aggiorna automaticamente la posa della mano su HandPose.Point.
 public class VRHandMenuPointer : MonoBehaviour
 {
     [Header("XR References")]

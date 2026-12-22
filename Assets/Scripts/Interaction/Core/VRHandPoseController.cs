@@ -1,29 +1,31 @@
+using System.Collections.Generic;
 using UnityEngine;
+using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-/// <summary>
-/// Elenco delle pose disponibili nell'Animator Controller della mano.
-/// I valori numerici devono coincidere con il parametro Int "PoseState".
-/// </summary>
+// Elenco delle pose disponibili nell'Animator Controller della mano.
+// I valori numerici devono coincidere con il parametro Int "PoseState".
 public enum HandPose
 {
     Idle = 0,
     Grip = 1,
     Point = 2,
-    CrankGrip = 3
+    CrankGrip = 3,
+    //Pet = 4    Da implementare se si vuole una posa di carezza per interazioni con animali o simili.
 }
 
-
-
-
-// Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo del modello 3D della mano a un punto di presa in scena (es. corda, manovella).
-// 
-// COME USARLO:
-// 1. Aggiungilo su Left Controller e Right Controller nella Prefab Variant di XR Origin.
-// 2. Spunta "Is Right Hand" solo sul controller destro.
-// 3. Trascina il GameObject figlio del modello 3D della mano in "Hand Visual" e il suo componente Animator in "Hand Animator".
-
+// Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo del modello 3D della mano a un punto di presa in scena.
+// Le mani si registrano automaticamente in ActiveHands appena diventano attive in scena.
 public class VRHandPoseController : MonoBehaviour
 {
+    private static readonly List<VRHandPoseController> activeHands = new List<VRHandPoseController>();
+    public static IReadOnlyList<VRHandPoseController> ActiveHands => activeHands;
+
+    [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+    private static void ResetActiveHands()
+    {
+        activeHands.Clear();
+    }
+
     [Header("Hand Setup")]
     [Tooltip("Spunta solo sul controller destro; lascia spento sul sinistro.")]
     [SerializeField] private bool isRightHand = false;
@@ -37,6 +39,25 @@ public class VRHandPoseController : MonoBehaviour
     [SerializeField] private string poseParameterName = "PoseState";
 
     public bool IsRightHand => isRightHand;
+    public bool IsAttached => currentAttachTarget != null;
+
+    // True se uno qualsiasi degli interactor della mano sta afferrando un XRGrabInteractable o altro interactable.
+    public bool IsHoldingObject
+    {
+        get
+        {
+            if (selectInteractors == null) return false;
+            for (int i = 0; i < selectInteractors.Length; i++)
+            {
+                if (selectInteractors[i] != null && selectInteractors[i].hasSelection)
+                    return true;
+            }
+            return false;
+        }
+    }
+
+    // True se la mano è già agganciata a un punto di presa o sta tenendo un oggetto.
+    public bool IsBusy => IsAttached || IsHoldingObject;
 
     private int poseParamHash;
     private Transform originalParent;
@@ -44,9 +65,13 @@ public class VRHandPoseController : MonoBehaviour
     private Quaternion originalLocalRot;
     private Vector3 originalLocalScale;
 
+    private Transform currentAttachTarget;
+    private IXRSelectInteractor[] selectInteractors;
+
     private void Awake()
     {
         poseParamHash = Animator.StringToHash(poseParameterName);
+        selectInteractors = GetComponentsInChildren<IXRSelectInteractor>(true);
 
         if (handVisual != null)
         {
@@ -55,6 +80,22 @@ public class VRHandPoseController : MonoBehaviour
             originalLocalRot = handVisual.localRotation;
             originalLocalScale = handVisual.localScale;
         }
+    }
+
+    private void OnEnable()
+    {
+        if (!activeHands.Contains(this))
+            activeHands.Add(this);
+    }
+
+    private void OnDisable()
+    {
+        activeHands.Remove(this);
+    }
+
+    public bool IsAttachedTo(Transform target)
+    {
+        return currentAttachTarget != null && currentAttachTarget == target;
     }
 
     /// <summary>
@@ -68,44 +109,37 @@ public class VRHandPoseController : MonoBehaviour
         }
     }
 
-    /// <summary>
-    /// Aggancia temporaneamente la mano visiva al punto di presa dell'oggetto afferrato.
-    /// </summary>
+    // Aggancia la mano al punto di presa dell'oggetto afferrato.
     public void AttachTo(Transform targetAttach, bool preserveHandYRotation = false, Transform yOrbitPivot = null)
     {
         if (handVisual == null || targetAttach == null) return;
 
-        // Salva la rotazione Y della mano PRIMA di agganciarla al nuovo padre
         float handYBeforeGrip = handVisual.eulerAngles.y;
 
-        // Aggancia la mano nella posa base del punto di presa
         handVisual.SetParent(targetAttach, true);
         handVisual.position = targetAttach.position;
         handVisual.rotation = targetAttach.rotation;
+        currentAttachTarget = targetAttach;
 
         if (preserveHandYRotation)
         {
             if (yOrbitPivot != null)
             {
-                // Ruota la mano (rotazione + eventuale offset del polso) attorno all'asse Y del pomolo:
-                // X e Z restano quelli di targetAttach, Y diventa esattamente handYBeforeGrip
                 float deltaY = Mathf.DeltaAngle(targetAttach.eulerAngles.y, handYBeforeGrip);
                 handVisual.RotateAround(yOrbitPivot.position, Vector3.up, deltaY);
             }
             else
             {
-                // Mantiene ferma la posizione di targetAttach e sostituisce solo la Y della rotazione
                 Vector3 attachEuler = targetAttach.eulerAngles;
                 handVisual.rotation = Quaternion.Euler(attachEuler.x, handYBeforeGrip, attachEuler.z);
             }
         }
     }
 
-    /// <summary>
-    /// Riporta la mano visiva al controller nella sua posizione originale.
-    /// </summary>
+    // Riporta la mano al controller nella sua posizione originale.
     public void Detach()
     {
+        currentAttachTarget = null;
         if (handVisual == null) return;
 
         handVisual.SetParent(originalParent, worldPositionStays: false);

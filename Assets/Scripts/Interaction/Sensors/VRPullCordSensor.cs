@@ -112,10 +112,7 @@ public class VRPullCordSensor : BaseSensor
         }
     }
 
-    /// <summary>
-    /// Calcola il rapporto di allungamento in LateUpdate e scala Cord_StretchAnchor solo lungo Y,
-    /// così il filo resta incollato sia in cima alla lampada sia al pomello in basso.
-    /// </summary>
+    // Calcola il rapporto di allungamento e scala Cord_StretchAnchor solo lungo Y così il filo resta incollato sia in cima alla lampada sia al pomello in basso.
     private void LateUpdate()
     {
         if (cordStretchAnchor != null && restCordLength > 0.0001f)

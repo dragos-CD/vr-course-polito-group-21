@@ -1,9 +1,7 @@
 using UnityEngine;
 using UnityEngine.SceneManagement;
 
-/// <summary>
-/// Metodi pronti da collegare agli eventi Button.onClick per cambiare pagina/pannello o scena.
-/// </summary>
+// Metodi pronti da collegare agli eventi Button.onClick per cambiare pagina/pannello o scena.
 public class VRMenuActions : MonoBehaviour
 {
     [Header("Panels / Pages (Opzionale)")]
