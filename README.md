@@ -55,6 +55,10 @@ Supporting components manage hand poses, hand attachment, procedural animation, 
 ## Assignment 4 - Responsive Feedback
 The project extends the existing interaction system with spatial audio, physics-based behaviors and a dynamic environmental soundscape.
 
+### Scene Setup and Testing
+Please open the `OldBlockout` scene to test the implemented features.
+The current placement of interactive objects and environmental elements is intended solely for demonstration and testing purposes. Their arrangement has been temporarily adjusted to facilitate access to the implemented interactions and does not reflect the final layout of the environment.
+
 ### Interactive Lamp
 - Distinct activation and deactivation sounds.
 - Audio feedback synchronized with the pull-cord activation threshold.
