@@ -4,11 +4,9 @@ using UnityEngine.XR.Interaction.Toolkit.Filtering;
 using UnityEngine.XR.Interaction.Toolkit.Interactables;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
 
-/// <summary>
-/// Limita la raccolta a distanza di un XRGrabInteractable entro maxGrabDistance
-/// e accende/spegne di scatto il GameObject figlio dedicato al bordo (outline)
-/// solo quando una mano lo punta entro distanza o entra nell'area di presa ravvicinata.
-/// </summary>
+// Limita la raccolta a distanza di un XRGrabInteractable entro maxGrabDistance
+// e accende/spegne di scatto il GameObject figlio dedicato al bordo (outline)
+// solo quando una mano lo punta entro distanza o entra nell'area di presa ravvicinata.
 [RequireComponent(typeof(XRGrabInteractable))]
 public class VRGrabbableHighlight : MonoBehaviour, IXRHoverFilter, IXRSelectFilter
 {
