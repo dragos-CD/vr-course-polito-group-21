@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.XR.Interaction.Toolkit.Interactors;
+using Unity.Scripting.LifecycleManagement;
 
 // Elenco delle pose disponibili nell'Animator Controller della mano.
 // I valori numerici devono coincidere con il parametro Int "PoseState".
@@ -15,7 +16,8 @@ public enum HandPose
 
 // Gestisce le pose animate (via Animator keyframes) e l'aggancio visivo temporaneo del modello 3D della mano a un punto di presa in scena.
 // Le mani si registrano automaticamente in ActiveHands appena diventano attive in scena.
-public class VRHandPoseController : MonoBehaviour
+[AutoStaticsCleanup]
+public partial class VRHandPoseController : MonoBehaviour
 {
     private static readonly List<VRHandPoseController> activeHands = new List<VRHandPoseController>();
     public static IReadOnlyList<VRHandPoseController> ActiveHands => activeHands;
