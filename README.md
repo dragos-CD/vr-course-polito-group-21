@@ -78,3 +78,14 @@ The project extends the existing interaction system with spatial audio, physics-
 - Reusable audio components for dynamic environmental sounds.
 - Independent audio management within interactive object prefabs.
 - Configurable audio parameters through the Unity Inspector.
+
+### Interactive Cat
+- Petting interaction with either hand.
+- Custom hand pose and dynamic hand attachment.
+- Petting animations synchronized with hand contact.
+- Spatialized purring with gradual fade-in and fade-out.
+- Petting sounds based on hand movement speed.
+- Dynamic haptic feedback synchronized with purring.
+- Automatic reaction animation when petting ends.
+- Randomized idle animations and meows.
+- Sound effects synchronized with specific animations.
