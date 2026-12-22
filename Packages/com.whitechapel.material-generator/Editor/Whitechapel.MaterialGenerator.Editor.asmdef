@@ -1,0 +1,6 @@
+{
+  "name": "Whitechapel.MaterialGenerator.Editor",
+  "rootNamespace": "Whitechapel.Materials",
+  "includePlatforms": ["Editor"],
+  "autoReferenced": true
+}
