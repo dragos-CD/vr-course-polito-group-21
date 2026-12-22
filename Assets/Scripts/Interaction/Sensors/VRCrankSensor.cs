@@ -28,6 +28,18 @@ public class VRCrankSensor : BaseSensor
     [SerializeField, Min(0.001f)]
     private float minimumRadius = 0.015f;
 
+    [Header("Crank Physics (change mode before Play)")]
+    [SerializeField] private bool useCrankPhysics = true;
+    [SerializeField, Range(0f, 15f)] private float resistance = 4f;
+    [SerializeField, Range(2f, 35f)] private float releaseBrake = 20f;
+    [SerializeField, Range(0.1f, 2f)] private float maxTorque = 0.8f;
+
+    // Fixed gramophone. The hand drives a damped torsional spring.
+    private const float Inertia = 0.001f;
+    private Rigidbody rotor;
+    private Vector3 axis;
+    private Quaternion previousRotation;
+    private float errorDegrees;
     private XRBaseInteractable interactable;
     private Transform grabbingInteractor;
     private VRHandPoseController currentHand;
@@ -49,6 +61,80 @@ public class VRCrankSensor : BaseSensor
 
         if (crankPivot != null)
             initialRotation = crankPivot.localRotation;
+
+        if (useCrankPhysics && crankPivot != null)
+            SetupRotor();
+    }
+
+    private void SetupRotor()
+    {
+        if (crankPivot.GetComponent<Rigidbody>() || crankPivot.GetComponent<Joint>())
+        {
+            Debug.LogError("CrankPivot already has physics components. Check the prefab before enabling physics.", this);
+            enabled = false;
+            return;
+        }
+
+        axis = crankPivot.up;
+        rotor = crankPivot.gameObject.AddComponent<Rigidbody>();
+        rotor.useGravity = false;
+        rotor.mass = 0.2f;
+        rotor.centerOfMass = Vector3.zero;
+        rotor.inertiaTensorRotation = Quaternion.identity;
+        rotor.inertiaTensor = Vector3.one * Inertia;
+        rotor.angularDamping = 0f;
+        rotor.maxAngularVelocity = 18f;
+        rotor.sleepThreshold = 0f;
+        rotor.interpolation = RigidbodyInterpolation.Interpolate;
+
+        HingeJoint hinge = crankPivot.gameObject.AddComponent<HingeJoint>();
+        hinge.anchor = Vector3.zero;
+        hinge.axis = Vector3.up;
+        hinge.autoConfigureConnectedAnchor = false;
+        hinge.connectedAnchor = crankPivot.position;
+        previousRotation = rotor.rotation;
+    }
+
+    private void FixedUpdate()
+    {
+        if (!rotor) return;
+        ReadRotor();
+        float speed = Vector3.Dot(rotor.angularVelocity, axis);
+        float dt = Time.fixedDeltaTime;
+        if (!isGrabbed || !hasPreviousDirection)
+        {
+            // Viscous drag while free. No accumulated drive after release.
+            errorDegrees = 0f;
+            if (Mathf.Abs(speed) < 0.01f)
+            {
+                if (!rotor.IsSleeping()) rotor.Sleep();
+                return;
+            }
+            float drag = (Mathf.Exp(-releaseBrake * dt) - 1f) / dt;
+            rotor.AddTorque(axis * (Inertia * speed * drag), ForceMode.Force);
+            return;
+        }
+
+        // Stable spring-damper, with bounded hand torque and viscous friction.
+        const float k = 1600f;
+        float damping = 68f + resistance;
+        float accel = (k * errorDegrees * Mathf.Deg2Rad - damping * speed)
+                    / (1f + damping * dt + k * dt * dt);
+        float torque = Mathf.Clamp(Inertia * accel, -maxTorque, maxTorque);
+        if (Mathf.Abs(torque) > 0.000001f)
+            rotor.AddTorque(axis * torque, ForceMode.Force);
+    }
+
+    private void ReadRotor()
+    {
+        Quaternion now = rotor.rotation;
+        float moved = Vector3.SignedAngle(previousRotation * Vector3.right,
+                                          now * Vector3.right, axis);
+        previousRotation = now;
+        if (!isGrabbed || !hasPreviousDirection) return;
+        errorDegrees -= moved;
+        if (Mathf.Abs(moved) > 0.00001f)
+            ReportRotation(moved);
     }
 
     private void OnEnable()
@@ -63,6 +149,7 @@ public class VRCrankSensor : BaseSensor
         interactable.selectExited.RemoveListener(OnReleased);
 
         ReleaseHand();
+        if (rotor) rotor.Sleep();
     }
 
     private void OnGrabbed(SelectEnterEventArgs args)
@@ -70,6 +157,8 @@ public class VRCrankSensor : BaseSensor
         if (crankPivot == null)
             return;
 
+        errorDegrees = 0f;
+        if (rotor) previousRotation = rotor.rotation;
         grabbingInteractor = args.interactorObject.transform;
         isGrabbed = true;
 
@@ -130,12 +219,23 @@ public class VRCrankSensor : BaseSensor
 
         previousDirection = currentDirection;
 
+        if (rotor)
+        {
+            errorDegrees = Mathf.Clamp(errorDegrees + deltaAngle, -60f, 60f);
+            return;
+        }
+
         crankAngle += deltaAngle;
 
         crankPivot.localRotation =
             initialRotation *
             Quaternion.AngleAxis(crankAngle, Vector3.up);
 
+        ReportRotation(deltaAngle);
+    }
+
+    private void ReportRotation(float deltaAngle)
+    {
         float windingDelta =
             reverseDirection ? -deltaAngle : deltaAngle;
 
@@ -242,6 +342,8 @@ public class VRCrankSensor : BaseSensor
 
     private void ReleaseHand()
     {
+        if (rotor && isGrabbed && isActiveAndEnabled) ReadRotor();
+        errorDegrees = 0f;
         isGrabbed = false;
         grabbingInteractor = null;
         hasPreviousDirection = false;
