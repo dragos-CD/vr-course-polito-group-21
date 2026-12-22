@@ -18,6 +18,18 @@ public class CatPettingController : MonoBehaviour
     [SerializeField] private Animator catAnimator;
     [SerializeField] private string isPettingParamName = "IsPetting";
 
+    [Header("Animazioni gatto - Base Layer")]
+    [SerializeField] private string idleState = "Cat_Idle_001";
+    [SerializeField] private string stompState = "Cat_stomp";
+    [SerializeField] private string afterCaressState = "Cat_after_caress";
+    [SerializeField, Min(0.1f)] private float minIdleSeconds = 8f;
+    [SerializeField, Min(0.1f)] private float maxIdleSeconds = 20f;
+    [SerializeField, Min(0f)] private float blendSeconds = 0.12f;
+
+    private int idleHash, stompHash, afterCaressHash;
+    private float idleRemaining = -1f;
+    private bool requestedAfterCaress;
+
     [Header("Distanze & Anti-Sgancio (Isteresi)")]
     [Tooltip("Distanza entro la quale la mano si aggancia alla testa del gatto (in metri).")]
     [SerializeField] private float attachDistance = 0.12f;
@@ -38,48 +50,78 @@ public class CatPettingController : MonoBehaviour
     [Tooltip("Velocità di interpolazione della rotazione Y della mano.")]
     [SerializeField] private float rotationSmoothSpeed = 14f;
 
-    [Header("Audio - Fusa del Gatto")]
-    [SerializeField] private AudioSource purrAudioSource;
-    [SerializeField, Range(0f, 1f)] private float purrMaxVolume = 0.8f;
-    [SerializeField] private float purrFadeSpeed = 2.5f;
-
-    [Header("Audio - Feedback Rotazione Mano")]
-    [SerializeField] private AudioSource rubAudioSource;
-    [SerializeField, Range(0f, 1f)] private float rubMaxVolume = 0.6f;
-    [Tooltip("Velocità angolare minima (gradi/sec) per iniziare a sentire il suono della carezza.")]
-    [SerializeField] private float minAngularSpeedForRub = 25f;
-    [Tooltip("Velocità angolare (gradi/sec) alla quale il suono raggiunge volume e pitch massimi.")]
-    [SerializeField] private float maxAngularSpeedForRub = 220f;
-    [SerializeField] private float rubMinPitch = 0.9f;
-    [SerializeField] private float rubMaxPitch = 1.15f;
-    [SerializeField] private float rubAudioSmoothSpeed = 8f;
-
     private int isPettingHash;
     private VRHandPoseController activeHand;
     private Transform activeAttachPoint;
     private bool isPetting;
+
+    public VRHandPoseController PettingHand =>
+        isActiveAndEnabled && isPetting && activeHand != null &&
+        activeHand.isActiveAndEnabled && !activeHand.IsHoldingObject &&
+        activeHand.IsAttachedTo(activeAttachPoint) ? activeHand : null;
 
     private Vector3 attachWorldOrigin;
     private float outOfRangeTimer;
 
     private float currentYaw;
     private float targetYaw;
-    private float previousYaw;
-    private float currentAngularSpeed;
 
     private void Awake()
     {
+        if (catAnimator != null && catAnimator.runtimeAnimatorController != null)
+        {
+            string layer = catAnimator.GetLayerName(0) + ".";
+            idleHash = ResolveState(layer, idleState);
+            stompHash = ResolveState(layer, stompState);
+            afterCaressHash = ResolveState(layer, afterCaressState);
+        }
         isPettingHash = Animator.StringToHash(isPettingParamName);
+    }
 
-        SetupLoopAudio(purrAudioSource);
-        SetupLoopAudio(rubAudioSource);
+    private int ResolveState(string layer, string state)
+    {
+        int hash = Animator.StringToHash(layer + state);
+        if (catAnimator.HasState(0, hash)) return hash;
+        Debug.LogWarning("Stato del gatto mancante: " + layer + state, this);
+        return 0;
+    }
+
+    private void ResetIdle()
+    {
+        idleRemaining = -1f;
+        requestedAfterCaress = false;
+    }
+
+    private void UpdateIdle()
+    {
+        if (catAnimator == null || !catAnimator.isActiveAndEnabled ||
+            idleHash == 0 || afterCaressHash == 0 ||
+            catAnimator.IsInTransition(0) ||
+            catAnimator.GetCurrentAnimatorStateInfo(0).fullPathHash != idleHash)
+        {
+            ResetIdle();
+            return;
+        }
+
+        if (requestedAfterCaress) return;
+        if (idleRemaining < 0f)
+        {
+            float min = Mathf.Max(0.1f, minIdleSeconds);
+            idleRemaining = Random.Range(min, Mathf.Max(min, maxIdleSeconds));
+        }
+
+        idleRemaining -= Time.deltaTime;
+        if (idleRemaining > 0f) return;
+        requestedAfterCaress = true;
+        catAnimator.CrossFadeInFixedTime(afterCaressHash, blendSeconds, 0, 0f);
     }
 
     private void OnDisable()
     {
+        ResetIdle();
         if (isPetting)
         {
-            StopPetting();
+            StopPetting(playStomp: false);
         }
     }
 
@@ -88,13 +130,12 @@ public class CatPettingController : MonoBehaviour
         if (!isPetting)
         {
             TryFindAndAttachHand();
+            if (!isPetting) UpdateIdle();
         }
         else
         {
             UpdateActivePetting();
         }
-
-        UpdateAudio();
     }
 
     private void TryFindAndAttachHand()
@@ -133,14 +174,13 @@ public class CatPettingController : MonoBehaviour
 
         activeHand = hand;
         activeAttachPoint = attachPoint;
+        ResetIdle();
         isPetting = true;
         outOfRangeTimer = 0f;
         attachWorldOrigin = hand.transform.position;
 
         currentYaw = ComputeYawFromController(hand.transform);
         targetYaw = currentYaw;
-        previousYaw = currentYaw;
-        currentAngularSpeed = 0f;
         handOrbitPivot.localRotation = Quaternion.Euler(0f, currentYaw, 0f);
 
         activeHand.AttachTo(activeAttachPoint, preserveHandYRotation: false);
@@ -187,13 +227,9 @@ public class CatPettingController : MonoBehaviour
         float smoothFactor = 1f - Mathf.Exp(-rotationSmoothSpeed * Time.deltaTime);
         currentYaw = Mathf.LerpAngle(currentYaw, targetYaw, smoothFactor);
         handOrbitPivot.localRotation = Quaternion.Euler(0f, currentYaw, 0f);
-
-        float deltaAngle = Mathf.Abs(Mathf.DeltaAngle(previousYaw, currentYaw));
-        currentAngularSpeed = Time.deltaTime > 0f ? deltaAngle / Time.deltaTime : 0f;
-        previousYaw = currentYaw;
     }
 
-    private void StopPetting()
+    private void StopPetting(bool playStomp = true)
     {
         if (activeHand != null && activeHand.IsAttachedTo(activeAttachPoint))
         {
@@ -205,11 +241,12 @@ public class CatPettingController : MonoBehaviour
         activeAttachPoint = null;
         isPetting = false;
         outOfRangeTimer = 0f;
-        currentAngularSpeed = 0f;
 
         if (catAnimator != null)
         {
             catAnimator.SetBool(isPettingHash, false);
+            if (playStomp && stompHash != 0 && catAnimator.isActiveAndEnabled)
+                catAnimator.CrossFadeInFixedTime(stompHash, blendSeconds, 0, 0f);
         }
     }
 
@@ -226,52 +263,6 @@ public class CatPettingController : MonoBehaviour
         // Fallback morbido quando il controller è esattamente sopra il centro della testa
         Vector3 localBack = Quaternion.Inverse(transform.rotation) * (-controllerTransform.forward);
         return Mathf.Atan2(localBack.x, localBack.z) * Mathf.Rad2Deg + yawOffset;
-    }
-
-    private void UpdateAudio()
-    {
-        if (purrAudioSource != null)
-        {
-            float targetVol = isPetting ? purrMaxVolume : 0f;
-            if (targetVol > 0f && !purrAudioSource.isPlaying)
-                purrAudioSource.Play();
-
-            purrAudioSource.volume = Mathf.MoveTowards(purrAudioSource.volume, targetVol, purrFadeSpeed * Time.deltaTime);
-
-            if (!isPetting && purrAudioSource.isPlaying && purrAudioSource.volume <= 0.001f)
-                purrAudioSource.Pause();
-        }
-
-        if (rubAudioSource != null)
-        {
-            float targetVol = 0f;
-            float targetPitch = rubMinPitch;
-
-            if (isPetting && currentAngularSpeed > minAngularSpeedForRub)
-            {
-                float normalizedSpeed = Mathf.InverseLerp(minAngularSpeedForRub, maxAngularSpeedForRub, currentAngularSpeed);
-                targetVol = normalizedSpeed * rubMaxVolume;
-                targetPitch = Mathf.Lerp(rubMinPitch, rubMaxPitch, normalizedSpeed);
-            }
-
-            if (targetVol > 0.005f && !rubAudioSource.isPlaying)
-                rubAudioSource.Play();
-
-            float smooth = 1f - Mathf.Exp(-rubAudioSmoothSpeed * Time.deltaTime);
-            rubAudioSource.volume = Mathf.Lerp(rubAudioSource.volume, targetVol, smooth);
-            rubAudioSource.pitch = Mathf.Lerp(rubAudioSource.pitch, targetPitch, smooth);
-
-            if (rubAudioSource.isPlaying && rubAudioSource.volume <= 0.002f && targetVol <= 0f)
-                rubAudioSource.Pause();
-        }
-    }
-
-    private void SetupLoopAudio(AudioSource source)
-    {
-        if (source == null) return;
-        source.playOnAwake = false;
-        source.loop = true;
-        source.volume = 0f;
     }
 
     private void OnDrawGizmosSelected()

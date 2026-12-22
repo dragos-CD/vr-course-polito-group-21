@@ -742,6 +742,10 @@ MonoBehaviour:
   stopTurns: 1
   reverseDirection: 0
   minimumRadius: 0.015
+  useCrankPhysics: 1
+  resistance: 15
+  releaseBrake: 10
+  maxTorque: 0.8
 --- !u!114 &6821347447292632465
 MonoBehaviour:
   m_ObjectHideFlags: 0
