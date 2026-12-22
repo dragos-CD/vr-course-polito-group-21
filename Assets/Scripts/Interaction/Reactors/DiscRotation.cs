@@ -16,6 +16,9 @@ public class DiscRotation : MonoBehaviour
 
     private float currentRPM;
 
+    public float NormalizedSpeed => Mathf.Abs(rpm) < 0.001f
+        ? 0f : Mathf.Clamp01(Mathf.Abs(currentRPM / rpm));
+
     private void Update()
     {
         float targetRPM = isSpinning ? rpm : 0f;
@@ -57,3 +60,4 @@ public class DiscRotation : MonoBehaviour
         isSpinning = false;
     }
 }
+

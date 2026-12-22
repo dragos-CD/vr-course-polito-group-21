@@ -4,6 +4,8 @@ public class LampReactor : BaseReactor
 {
     [SerializeField] private Light lampLight;
     [SerializeField] private AudioSource clickSound;
+    [SerializeField] private AudioClip clickOn;
+    [SerializeField] private AudioClip clickOff;
 
     private bool isOn = false;
 
@@ -24,9 +26,17 @@ public class LampReactor : BaseReactor
             lampLight.enabled = isOn;
         }
 
-        if (clickSound != null)
+        if (clickSound == null)
+            return;
+
+        AudioClip click = isOn ? clickOn : clickOff;
+        if (click == null)
+            click = clickSound.clip;
+
+        if (click != null)
         {
-            clickSound.Play();
+            clickSound.Stop();
+            clickSound.PlayOneShot(click);
         }
     }
 }
