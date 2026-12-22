@@ -4172,6 +4172,14 @@ PrefabInstance:
       propertyPath: m_Name
       value: lampada
       objectReference: {fileID: 0}
+    - target: {fileID: 7179027947801139404, guid: 341e199861ee5b041820cb7a32c4f95e, type: 3}
+      propertyPath: playerHead
+      value: 
+      objectReference: {fileID: 2123184114}
+    - target: {fileID: 7179027947801139404, guid: 341e199861ee5b041820cb7a32c4f95e, type: 3}
+      propertyPath: facePlayerYawOffset
+      value: -90
+      objectReference: {fileID: 0}
     - target: {fileID: 7656148866950316096, guid: 341e199861ee5b041820cb7a32c4f95e, type: 3}
       propertyPath: m_LocalPosition.x
       value: -0.019
@@ -5641,6 +5649,11 @@ MeshFilter:
   m_PrefabAsset: {fileID: 0}
   m_GameObject: {fileID: 2078834529}
   m_Mesh: {fileID: 10202, guid: 0000000000000000e000000000000000, type: 0}
+--- !u!4 &2123184114 stripped
+Transform:
+  m_CorrespondingSourceObject: {fileID: 3531165699435492222, guid: cd896771d3ac63e46838757d2939a71e, type: 3}
+  m_PrefabInstance: {fileID: 1724587137}
+  m_PrefabAsset: {fileID: 0}
 --- !u!1 &2127197973
 GameObject:
   m_ObjectHideFlags: 0

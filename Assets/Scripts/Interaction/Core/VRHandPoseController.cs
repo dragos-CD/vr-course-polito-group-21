@@ -137,6 +137,41 @@ public partial class VRHandPoseController : MonoBehaviour
             }
         }
     }
+    // Aggancia la mano al punto di presa e la fa orbitare attorno a yOrbitPivot
+    // in modo che il polso risulti orientato verso faceTarget (es. la Main Camera).
+    public void AttachToFacing(Transform targetAttach, Transform yOrbitPivot, Transform faceTarget, float yawOffset = 0f)
+    {
+        if (handVisual == null || targetAttach == null) return;
+
+        handVisual.SetParent(targetAttach, true);
+        handVisual.position = targetAttach.position;
+        handVisual.rotation = targetAttach.rotation;
+        currentAttachTarget = targetAttach;
+
+        if (yOrbitPivot == null || faceTarget == null) return;
+
+        // Vettore orizzontale dal giocatore verso la corda (ignora la differenza di altezza)
+        Vector3 desiredDir = Vector3.ProjectOnPlane(yOrbitPivot.position - faceTarget.position, Vector3.up);
+
+        // Fallback se il giocatore ha la testa esattamente sulla verticale della corda
+        if (desiredDir.sqrMagnitude < 0.0001f)
+        {
+            desiredDir = Vector3.ProjectOnPlane(faceTarget.forward, Vector3.up);
+        }
+
+        // Direzione orizzontale di riferimento di Cord_Handle (freccia blu +Z)
+        Vector3 referenceDir = Vector3.ProjectOnPlane(yOrbitPivot.forward, Vector3.up);
+        if (referenceDir.sqrMagnitude < 0.0001f)
+        {
+            referenceDir = Vector3.forward;
+        }
+
+        if (desiredDir.sqrMagnitude >= 0.0001f)
+        {
+            float deltaY = Vector3.SignedAngle(referenceDir, desiredDir, Vector3.up) + yawOffset;
+            handVisual.RotateAround(yOrbitPivot.position, Vector3.up, deltaY);
+        }
+    }
 
     // Riporta la mano al controller nella sua posizione originale.
     public void Detach()

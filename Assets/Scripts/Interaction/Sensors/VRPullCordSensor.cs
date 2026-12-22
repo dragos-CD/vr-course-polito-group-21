@@ -23,6 +23,14 @@ public class VRPullCordSensor : BaseSensor
     [Tooltip("Velocità con cui la corda torna alla lunghezza originale al rilascio.")]
     [SerializeField] private float returnSpeed = 10f;
 
+    [Header("Hand Orientation")]
+    [Tooltip("Opzionale: riferimento alla testa del giocatore (Main Camera). Se vuoto usa Camera.main.")]
+    [SerializeField] private Transform playerHead;
+
+    [Tooltip("Offset in gradi attorno a Y se gli AttachPoint guardano una direzione diversa dal +Z di Cord_Handle (es. 0, 90, -90, 180).")]
+    [Range(-180f, 180f)]
+    [SerializeField] private float facePlayerYawOffset = 0f;
+
     private XRBaseInteractable interactable;
     private Vector3 restLocalPosition;
     private Vector3 cordInitialScale;
@@ -73,9 +81,9 @@ public class VRPullCordSensor : BaseSensor
         {
             currentHand.SetPose(HandPose.Grip);
             Transform targetAttach = currentHand.IsRightHand ? rightHandAttach : leftHandAttach;
+            Transform headTarget = playerHead != null ? playerHead : (Camera.main != null ? Camera.main.transform : null);
 
-            // Passa 'transform' (Cord_Handle) come asse verticale attorno a cui orbitare
-            currentHand.AttachTo(targetAttach, preserveHandYRotation: true, yOrbitPivot: transform);
+            currentHand.AttachToFacing(targetAttach, transform, headTarget, facePlayerYawOffset);
         }
     }
 
