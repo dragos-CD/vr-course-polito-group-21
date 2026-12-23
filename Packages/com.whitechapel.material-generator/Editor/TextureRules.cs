@@ -4,7 +4,7 @@ using System.Text.RegularExpressions;
 
 namespace Whitechapel.Materials
 {
-    internal enum MapKind { Color, Normal, Roughness, Smoothness, Metallic, AO, Opacity, Packed, Emission, Unknown }
+    internal enum MapKind { Color, Normal, Roughness, Smoothness, Metallic, AO, Opacity, Packed, Emission, Specular, Unknown }
     internal enum Layout { ORM, ARM, GLTF, RMA, MRA, MetallicSmoothness, UnityMask }
     internal enum Surface { Opaque, Transparent, Cutout }
 
@@ -27,11 +27,12 @@ namespace Whitechapel.Materials
                 "roughness|rough", "smoothness|glossiness|gloss|smooth", "metallic|metalness|metal",
                 "ambientocclusion|occlusion|ao", "opacity|transparency|alpha|opacitymask",
                 "occlusionroughnessmetallic|aoroughnessmetallic|metallicroughness|metallicsmoothness|metallicgloss|unitymask|orm|arm|rma|mra",
-                "emissive|emission|emit"
+                "emissive|emission|emit",
+                "specularcolor|specularcolour|specularmap|speccolor|speccolour|specmap|specular|spec"
             };
             group = Key(stem); dx = false; layout = Layout.ORM;
             // Prefer a packed suffix (e.g. MetallicRoughness) over Roughness.
-            foreach (int i in new[]{7,1,5,6,0,2,3,4,8})
+            foreach (int i in new[]{7,1,5,6,9,0,2,3,4,8})
             {
                 var m = Regex.Match(stem, "("+patterns[i]+")$");
                 if (!m.Success) continue;

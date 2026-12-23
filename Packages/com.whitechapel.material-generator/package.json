@@ -1,7 +1,7 @@
 {
   "name": "com.whitechapel.material-generator",
   "displayName": "Whitechapel Material Generator",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "unity": "6000.0",
   "description": "Editor tool for building URP/Lit materials from PBR texture sets and assigning them to scene objects.",
   "keywords": ["urp", "materials", "editor"]

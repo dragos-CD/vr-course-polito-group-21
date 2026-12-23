@@ -109,7 +109,7 @@ namespace Whitechapel.Materials
         }
 
         static Raster Read(Recipe r,MapKind k) => r.Has(k)?new Raster(r.Files[(int)k]):null;
-        static Texture2D Base(Recipe r,string prefix,int limit)
+        static Raster Base(Recipe r)
         {
             Raster c=Read(r,MapKind.Color), opacity=Read(r,MapKind.Opacity);
             if(opacity!=null)
@@ -124,9 +124,9 @@ namespace Whitechapel.Materials
                     c.Data[i].a=r.Invert?(byte)(255-v):v;
                 }
             }
-            return c?.Save(prefix+"_Base.png",limit,true);
+            return c;
         }
-        static Texture2D Mask(Recipe r,string prefix,int limit)
+        static Raster Mask(Recipe r)
         {
             Raster packed=Read(r,MapKind.Packed),rough=Read(r,MapKind.Roughness),
                 smooth=Read(r,MapKind.Smoothness),metal=Read(r,MapKind.Metallic),ao=Read(r,MapKind.AO);
@@ -149,12 +149,93 @@ namespace Whitechapel.Materials
                 if(smooth!=null) s=smooth.At(x,y,w,h).r;
                 result.Data[y*w+x]=new Color32(m,o,0,s);
             }
-            return result.Save(prefix+"_UnityMask.png",limit);
+            return result;
+        }
+        // A 256-entry linearization table keeps the conversion independent of the Editor color space.
+        static float[] LinearTable()
+        {
+            var lut=new float[256];
+            for(int i=0;i<256;i++)
+            {
+                double c=i/255.0;
+                lut[i]=(float)(c<=0.04045 ? c/12.92 : Math.Pow((c+0.055)/1.055,2.4));
+            }
+            return lut;
+        }
+        static byte Srgb(float c)
+        {
+            c=Mathf.Clamp01(c);
+            return (byte)Mathf.RoundToInt(255f*(c<=0.0031308f ? 12.92f*c : 1.055f*Mathf.Pow(c,1f/2.4f)-0.055f));
+        }
+
+        // Source RGB is sRGB. Metalness, opacity and smoothness are linear data.
+        // Assume metallic BaseColor for conductors and specular F0 for dielectrics.
+        static void Combine(ref Color32 diffuse,ref Color32 reflection,byte metal,float[] lut,Color tint)
+        {
+            float m=metal/255f;
+            float r=lut[diffuse.r]*tint.r, g=lut[diffuse.g]*tint.g, b=lut[diffuse.b]*tint.b;
+            if(m>0)
+            {
+                reflection.r=Srgb(lut[reflection.r]*(1-m)+r*m);
+                reflection.g=Srgb(lut[reflection.g]*(1-m)+g*m);
+                reflection.b=Srgb(lut[reflection.b]*(1-m)+b*m);
+            }
+            diffuse.r=Srgb(r*(1-m));
+            diffuse.g=Srgb(g*(1-m));
+            diffuse.b=Srgb(b*(1-m));
+        }
+
+        static void Prepare(Recipe r,string prefix,int limit,out Texture2D color,
+            out Texture2D gloss,out Texture2D occlusion,out Color tint)
+        {
+            Raster c=Base(r),mask=Mask(r),spec=Read(r,MapKind.Specular);
+            tint=r.Tint;
+            bool hasAO=r.Has(MapKind.AO) || (r.Has(MapKind.Packed) &&
+                r.Layout!=Layout.MetallicSmoothness && r.Layout!=Layout.GLTF);
+            if(spec==null)
+            {
+                color=c?.Save(prefix+"_Base.png",limit,true);
+                gloss=mask?.Save(prefix+"_UnityMask.png",limit);
+                occlusion=hasAO?gloss:null;
+                return;
+            }
+
+            bool mixed=r.Has(MapKind.Metallic)||r.Has(MapKind.Packed);
+            Raster largest=spec;
+            if(mask!=null && mask.Data.Length>largest.Data.Length)largest=mask;
+            if(mixed && c!=null && c.Data.Length>largest.Data.Length)largest=c;
+            int w=largest.W,h=largest.H;
+            var specOut=spec.W==w && spec.H==h ? spec : new Raster(w,h);
+            var baseOut=mixed ? (c!=null && c.W==w && c.H==h ? c : new Raster(w,h)) : c;
+            var white=new Color32(255,255,255,255);
+            byte fallback=(byte)Mathf.RoundToInt(255*r.Smooth);
+            var lut=LinearTable();
+            Color linearTint=tint.linear;
+            for(int y=0;y<h;y++)for(int x=0;x<w;x++)
+            {
+                int i=y*w+x;
+                Color32 f=spec.At(x,y,w,h);
+                Color32 channels=mask==null ? new Color32(0,255,0,fallback) : mask.At(x,y,w,h);
+                f.a=channels.a;
+                if(mixed)
+                {
+                    Color32 d=c==null ? white : c.At(x,y,w,h);
+                    Combine(ref d,ref f,channels.r,lut,linearTint);
+                    baseOut.Data[i]=d;
+                }
+                specOut.Data[i]=f;
+            }
+            if(mixed)tint=new Color(1f,1f,1f,tint.a);
+            color=baseOut?.Save(prefix+"_Base.png",limit,true);
+            gloss=specOut.Save(prefix+"_SpecularSmoothness.png",limit,true);
+            occlusion=hasAO ? mask.Save(prefix+"_OcclusionMask.png",limit) : null;
         }
         public static Material Create(Shader shader,Recipe r,string prefix,int limit)
         {
-            var color=Base(r,prefix,limit);
-            var mask=Mask(r,prefix,limit);
+            bool specular=r.Has(MapKind.Specular);
+            Texture2D color,gloss,occlusion;
+            Color tint;
+            Prepare(r,prefix,limit,out color,out gloss,out occlusion,out tint);
             var normal=Read(r,MapKind.Normal);
             if(normal!=null && r.Flip)
                 for(int i=0;i<normal.Data.Length;i++) normal.Data[i].g=(byte)(255-normal.Data[i].g);
@@ -163,29 +244,40 @@ namespace Whitechapel.Materials
             var mat=new Material(shader);
             try
             {
-                mat.SetFloat("_WorkflowMode",1);
-                mat.SetColor("_BaseColor",r.Tint);
-                if(color) mat.SetTexture("_BaseMap",color);
-                mat.SetFloat("_Metallic",r.Metal);
-                mat.SetFloat("_Smoothness",mask?1f:r.Smooth);
-                mat.SetFloat("_SmoothnessTextureChannel",0);
-                if(mask)
+                mat.SetFloat("_WorkflowMode",specular?0f:1f);
+                if(specular)
                 {
-                    mat.SetTexture("_MetallicGlossMap",mask);
+                    mat.EnableKeyword("_SPECULAR_SETUP");
+                    mat.SetColor("_SpecColor",Color.white);
+                }
+                else mat.DisableKeyword("_SPECULAR_SETUP");
+                mat.SetColor("_BaseColor",tint);
+                if(color) mat.SetTexture("_BaseMap",color);
+                mat.SetFloat("_Metallic",specular?0f:r.Metal);
+                mat.SetFloat("_Smoothness",gloss?1f:r.Smooth);
+                mat.SetFloat("_SmoothnessTextureChannel",0);
+                if(gloss)
+                {
+                    mat.SetTexture(specular?"_SpecGlossMap":"_MetallicGlossMap",gloss);
                     mat.EnableKeyword("_METALLICSPECGLOSSMAP");
-                    if(r.Has(MapKind.AO) || (r.Has(MapKind.Packed) && r.Layout!=Layout.MetallicSmoothness && r.Layout!=Layout.GLTF))
-                    {
-                        mat.SetTexture("_OcclusionMap",mask);
-                        mat.EnableKeyword("_OCCLUSIONMAP");
-                    }
+                }
+                if(occlusion)
+                {
+                    mat.SetTexture("_OcclusionMap",occlusion);
+                    mat.EnableKeyword("_OCCLUSIONMAP");
                 }
                 if(bump) { mat.SetTexture("_BumpMap",bump); mat.EnableKeyword("_NORMALMAP"); }
                 if(emission)
                 {
-                mat.SetTexture("_EmissionMap",emission);
-                mat.SetColor("_EmissionColor",Color.white);
-                mat.EnableKeyword("_EMISSION");
-                mat.globalIlluminationFlags = MaterialGlobalIlluminationFlags.BakedEmission;                }
+                    mat.SetTexture("_EmissionMap",emission);
+                    mat.SetColor("_EmissionColor",Color.white);
+                    mat.EnableKeyword("_EMISSION");
+#if UNITY_6000_7_OR_NEWER
+                    mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmission;
+#else
+                    mat.globalIlluminationFlags=MaterialGlobalIlluminationFlags.BakedEmissive;
+#endif
+                }
                 mat.SetFloat("_Cull",r.Both?0:2);
                 mat.doubleSidedGI=r.Both;
                 if(r.Mode==Surface.Transparent)

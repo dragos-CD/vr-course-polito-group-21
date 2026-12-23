@@ -8,7 +8,7 @@ ModelImporter:
       type: UnityEngine:Material
       assembly: UnityEngine.CoreModule
       name: Desk
-    second: {fileID: 2100000, guid: db399e360069f4b50b52109f2472831a, type: 2}
+    second: {fileID: 2100000, guid: d9192e1657e93417dad8453010ddf098, type: 2}
   materials:
     materialImportMode: 2
     materialName: 0

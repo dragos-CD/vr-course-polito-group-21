@@ -164,7 +164,7 @@ namespace Whitechapel.Materials
         void Edit(Recipe v)
         {
             if(v.Duplicate) EditorGUILayout.HelpBox("Più file dello stesso tipo. È preselezionato il primo in ordine alfabetico.",MessageType.Warning);
-            string[] names={"Base Color","Normal","Roughness","Smoothness","Metallic","Occlusion","Opacity","Packed","Emission"};
+            string[] names={"Base Color","Normal","Roughness","Smoothness","Metallic","Occlusion","Opacity","Packed","Emission","Specular Color"};
             for(int i=0;i<names.Length;i++)
             {
                 int prev=Array.IndexOf(paths,v.Files[i])+1;
@@ -182,7 +182,7 @@ namespace Whitechapel.Materials
             v.Mode=(Surface)EditorGUILayout.EnumPopup("Superficie",v.Mode);
             v.Both=EditorGUILayout.Toggle("Doppia faccia",v.Both);
             v.Tint=EditorGUILayout.ColorField("Colore e alpha",v.Tint);
-            if(!v.Has(MapKind.Packed)&&!v.Has(MapKind.Metallic))v.Metal=EditorGUILayout.Slider("Metallic",v.Metal,0,1);
+            if(!v.Has(MapKind.Specular)&&!v.Has(MapKind.Packed)&&!v.Has(MapKind.Metallic))v.Metal=EditorGUILayout.Slider("Metallic",v.Metal,0,1);
             if(!v.Has(MapKind.Packed)&&!v.Has(MapKind.Smoothness)&&!v.Has(MapKind.Roughness))v.Smooth=EditorGUILayout.Slider("Smoothness",v.Smooth,0,1);
         }
         // Native dialogs and asset imports can re-enter IMGUI. Run them outside OnGUI.
